@@ -1,0 +1,118 @@
+specVersion: 0.0.5
+schema:
+  file: ./schema.graphql
+
+dataSources:
+  - kind: ethereum
+    name: InvoiceNFT
+    network: arbitrum-sepolia
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: InvoiceNFT
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Invoice
+        - ProtocolStats
+      abis:
+        - name: InvoiceNFT
+          file: ./abis/InvoiceNFT.json
+      eventHandlers:
+        - event: InvoiceMinted(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleInvoiceMinted
+        - event: InvoicePledged(indexed uint256,uint256)
+          handler: handleInvoicePledged
+        - event: InvoiceSettled(indexed uint256)
+          handler: handleInvoiceSettled
+        - event: InvoiceDefaulted(indexed uint256)
+          handler: handleInvoiceDefaulted
+        - event: GoodsDeliveryConfirmed(indexed uint256)
+          handler: handleDeliveryConfirmed
+      file: ./src/invoiceNFT.ts
+
+  - kind: ethereum
+    name: LendingPool
+    network: arbitrum-sepolia
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: LendingPool
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Loan
+        - Repayment
+        - ProtocolStats
+      abis:
+        - name: LendingPool
+          file: ./abis/LendingPool.json
+      eventHandlers:
+        - event: LoanOriginated(indexed uint256,indexed uint256,indexed address,uint256,uint256)
+          handler: handleLoanOriginated
+        - event: Repayment(indexed uint256,uint256,uint256)
+          handler: handleRepayment
+        - event: LoanRepaid(indexed uint256)
+          handler: handleLoanRepaid
+        - event: LoanLiquidated(indexed uint256)
+          handler: handleLoanLiquidated
+      file: ./src/lendingPool.ts
+
+  - kind: ethereum
+    name: AuctionEngine
+    network: arbitrum-sepolia
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: AuctionEngine
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Auction
+        - Bid
+      abis:
+        - name: AuctionEngine
+          file: ./abis/AuctionEngine.json
+      eventHandlers:
+        - event: AuctionCreated(indexed uint256,indexed uint256,indexed address,uint256,uint256,uint256)
+          handler: handleAuctionCreated
+        - event: BidPlaced(indexed uint256,indexed address,uint256,uint256)
+          handler: handleBidPlaced
+        - event: AuctionSettled(indexed uint256,uint256,uint256)
+          handler: handleAuctionSettled
+        - event: AuctionCancelled(indexed uint256)
+          handler: handleAuctionCancelled
+      file: ./src/auctionEngine.ts
+
+  - kind: ethereum
+    name: KYBRegistry
+    network: arbitrum-sepolia
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: KYBRegistry
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Entity
+      abis:
+        - name: KYBRegistry
+          file: ./abis/KYBRegistry.json
+      eventHandlers:
+        - event: EntityVerified(indexed address,uint256,uint8)
+          handler: handleEntityVerified
+        - event: EntityRevoked(indexed address,uint256,string)
+          handler: handleEntityRevoked
+        - event: CreditTierUpdated(indexed address,uint8,uint8)
+          handler: handleCreditTierUpdated
+        - event: DefaultRecorded(indexed address,uint256)
+          handler: handleDefaultRecorded
+      file: ./src/kybRegistry.ts

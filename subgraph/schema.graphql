@@ -1,0 +1,125 @@
+# ─── Invoice ──────────────────��──────────────────────���────────────────────────
+
+type Invoice @entity {
+  id:             ID!        # tokenId as string
+  tokenId:        BigInt!
+  supplier:       Bytes!
+  buyer:          Bytes!
+  faceValue:      BigInt!
+  financedAmount: BigInt!
+  issuedAt:       BigInt!
+  dueAt:          BigInt!
+  status:         InvoiceStatus!
+  goodsDelivered: Boolean!
+  documentHash:   Bytes!
+  tokenURI:       String
+  loan:           Loan
+  auction:        Auction
+  createdTxHash:  Bytes!
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PLEDGED
+  SETTLED
+  DEFAULTED
+}
+
+# ─── Loan ─────────────────────────��────────────────────────────────��──────────
+
+type Loan @entity {
+  id:             ID!        # loanId as string
+  loanId:         BigInt!
+  invoice:        Invoice!
+  supplier:       Bytes!
+  buyer:          Bytes!
+  principal:      BigInt!
+  aprBps:         BigInt!
+  startTime:      BigInt!
+  dueTime:        BigInt!
+  disbursedFirst: BigInt!
+  disbursedFinal: BigInt!
+  totalRepaid:    BigInt!
+  status:         LoanStatus!
+  repayments:     [Repayment!]! @derivedFrom(field: "loan")
+  createdTxHash:  Bytes!
+}
+
+enum LoanStatus {
+  ACTIVE
+  REPAID
+  LIQUIDATED
+}
+
+type Repayment @entity {
+  id:          ID!   # txHash-logIndex
+  loan:        Loan!
+  payer:       Bytes!
+  amount:      BigInt!
+  remaining:   BigInt!
+  timestamp:   BigInt!
+  txHash:      Bytes!
+}
+
+# ─── Auction ──────────────────────────���───────────────────────────────────────
+
+type Auction @entity {
+  id:               ID!      # auctionId as string
+  auctionId:        BigInt!
+  invoice:          Invoice!
+  supplier:         Bytes!
+  requestedAmount:  BigInt!
+  maxAprBps:        BigInt!
+  startTime:        BigInt!
+  endTime:          BigInt!
+  filledAmount:     BigInt!
+  clearingAprBps:   BigInt!
+  status:           AuctionStatus!
+  bids:             [Bid!]! @derivedFrom(field: "auction")
+  createdTxHash:    Bytes!
+}
+
+enum AuctionStatus {
+  OPEN
+  SETTLED
+  CANCELLED
+}
+
+type Bid @entity {
+  id:        ID!    # auctionId-lender-index
+  auction:   Auction!
+  lender:    Bytes!
+  amount:    BigInt!
+  aprBps:    BigInt!
+  accepted:  Boolean!
+  refunded:  Boolean!
+  timestamp: BigInt!
+  txHash:    Bytes!
+}
+
+# ─── KYB ──────────────────────────────────────────────────────��───────────────
+
+type Entity @entity {
+  id:           ID!    # address
+  address:      Bytes!
+  name:         String!
+  jurisdiction: String!
+  creditTier:   Int!
+  creditLimit:  BigInt!
+  verifiedAt:   BigInt!
+  expiresAt:    BigInt!
+  active:       Boolean!
+  totalDefaulted: BigInt!
+}
+
+# ─── Protocol stats (global singleton) ────────────────────���──────────────────
+
+type ProtocolStats @entity {
+  id:                  ID!   # "global"
+  totalInvoices:       BigInt!
+  totalLoansOriginated: BigInt!
+  totalVolumeFinanced: BigInt!
+  totalInterestPaid:   BigInt!
+  totalActiveLoans:    BigInt!
+  lastUpdated:         BigInt!
+}
